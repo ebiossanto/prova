@@ -34,10 +34,24 @@ O humano audita só os contratos (`prova.py audit`); a IA corrige o corpo e **n�
 | Boot bare-metal x86-64 (pilha, `.bss`, linker script) | ✅ montado, ligado e **executado** | `test_boot.py` |
 | Boot AArch64 e RISC-V | ⚠️ montado e ligado em ELF real (3 alvos); não executado (sem QEMU-user) | `test_boot.py`, `test_mlir_toolchain.py` |
 | Z3 integrado (`z3-solver` 5.4.1 em processo + CLI) e certificados Lean 4 (`v4.36.0-rc2`) | ✅ testados na suíte | `test_next_steps.py` |
+| **Certificados Lean 4 de ponta a ponta (Fase 9)** — `prova.py cert` gera um `.lean` por função; cada VC vira `theorem vc_<fn>_<n>` checado pelo kernel do Lean 4, com 0 erros, 0 warnings, 0 `sorry`, 0 `axiom` | ✅ cobertura 100% nos 5 exemplos do roadmap (ver tabela abaixo) | `provac/cert.py`, `tests/test_certificates.py` |
 | Registradores como recursos lineares, alocador dinâmico, verificação de protocolos multi-thread | ❌ não implementado | `docs/STATUS.md` |
 
+### Cobertura dos certificados Lean (Fase 9, medida em 11/dez/2026)
+
+| Exemplo | Obrigações provadas | Certificadas | Níveis Lean |
+|---|---|---|---|
+| `sum_to` | 12/12 | 12/12 | 9 `LIA` (omega), 1 `LIA+anel`, 1 `LIA+limite`, 1 `LIA+cong` |
+| `copy_bytes` | 11/11 | 11/11 | `LIA` |
+| `ring_buffer` | 55/55 | 55/55 | `LIA` |
+| `packet_inspector` | 60/60 | 60/60 | `LIA` |
+| `sort_perm` | 67/67 | 67/67 | 41 `total`, 23 `LIA`, 2 `total+max`, 1 `total+bubble` |
+| **Total** | **205/205** | **205/205** | |
+
+Cada certificado é verificado com `lean` (saída vazia, 0 warnings) e `#print axioms` depende só dos axiomas padrão (`propext`, `Classical.choice`, `Quot.sound`) — nunca `sorryAx`. Suíte completa: 106 testes passando, 0 falhando, 2 ignorados.
+
 Mapa completo da ideia original: [`docs/STATUS.md`](docs/STATUS.md).
-Próxima fase de desenvolvimento: [`docs/ROADMAP.md`](docs/ROADMAP.md) (Fase 9: certificados Lean 4 de ponta a ponta).
+Próxima fase de desenvolvimento: [`docs/ROADMAP.md`](docs/ROADMAP.md) (Fase 10: medição real de quadros de pilha).
 
 ## Uso
 ```
@@ -48,6 +62,7 @@ python prova.py stack  examples/stack_budget.prova [--frames frames.json]
 python prova.py run    examples/packet_inspector.prova  # executa (interpretador de referência) e devolve o código de saída do programa
 python prova.py emit   examples/hello.prova --target aarch64
 python prova.py fix    prog.prova --model-cmd "SEU_COMANDO" [--max-iter 5] [--out novo.prova]
+python prova.py cert   examples/sort_perm.prova [--out certs]  # certificados Lean 4 por função (0 sorry, 0 axiom)
 python prova.py boot   --target riscv64 --part asm      # stub de boot (--part ld: linker script; --entry NOME)
 scripts/build.sh examples/x86_64_start.prova x86_64     # pipeline completo; exige mlir-opt, mlir-translate, opt, llc, ld.lld e clang no PATH
 ```

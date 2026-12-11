@@ -33,14 +33,14 @@ a prova **e** o certificado verificável por um núcleo pequeno e independente.
 | M9.4 | `tests/test_certificates.py` | Roda `lean` em cada certificado gerado; exige **0 erros, 0 `sorry`, 0 `axiom`** (teste automatizado que varre o texto). Sem Lean no PATH: skip (mesmo padrão do boot Linux). |
 | M9.5 | Métricas e docs | % de VCs com certificado por exemplo, tabela em `STATUS.md`/`README.md`. |
 
-**Critérios de aceite.**
+**Critérios de aceite — ATENDIDOS em 11/dez/2026.**
 
 1. `python prova.py cert examples/sort_perm.prova` gera certificados que compilam com `lean`
-   sem erros e sem `sorry`.
+   sem erros e sem `sorry`. ✅ (67/67, saída do lean vazia)
 2. Cobertura: **100% das VCs de aritmética linear** de `sum_to`, `copy_bytes`, `ring_buffer`,
-   `sort_perm` e `packet_inspector`; arrays/`occ` cobertos pelos lemas de `SortPerm.lean`.
-3. Suíte completa mantém os 103 testes passando + os novos de certificado; 0 falhas.
-4. Nenhum certificado contém `sorry`/`axiom` (verificado por teste, não só por declaração).
+   `sort_perm` e `packet_inspector`; arrays/`occ` cobertos pelos lemas de `SortPerm.lean`. ✅ (205/205)
+3. Suíte completa mantém os 103 testes passando + os novos de certificado; 0 falhas. ✅ (106 passando, 2 ignorados)
+4. Nenhum certificado contém `sorry`/`axiom` (verificado por teste, não só por declaração). ✅ (`tests/test_certificates.py`)
 
 **Honestidade sobre a TCB.** Os scripts de tática (`omega`, `simp`) rodam na elaboração do Lean
 e produzem um termo de prova; quem confia é o **kernel** ao checar esse termo. Evitamos

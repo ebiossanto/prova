@@ -5,6 +5,21 @@ Legenda: ✅ funciona e tem teste · ⚠️ parcial ou não validado no ambiente
 
 > Próximas fases (9 a 12) definidas em [`ROADMAP.md`](ROADMAP.md).
 
+## Fase 9: certificados Lean 4 de ponta a ponta (concluída em 11/dez/2026)
+
+`prova.py cert <prog> [--out DIR]` gera um `.lean` por função; cada obrigação vira `theorem vc_<fn>_<n>` checado pelo kernel do Lean 4 (`v4.36.0-rc2`), com 0 erros, 0 warnings, 0 `sorry`, 0 `axiom`. Implementação em `provac/cert.py`; teste em `tests/test_certificates.py` (verifica também `#print axioms`: só os axiomas padrão `propext`, `Classical.choice`, `Quot.sound`).
+
+| Exemplo | Obrigações provadas | Certificadas |
+|---|---|---|
+| `sum_to` | 12/12 | 12/12 |
+| `copy_bytes` | 11/11 | 11/11 |
+| `ring_buffer` | 55/55 | 55/55 |
+| `packet_inspector` | 60/60 | 60/60 |
+| `sort_perm` | 67/67 | 67/67 |
+| **Total** | **205/205** | **205/205** |
+
+Suíte completa: 106 testes passando, 0 falhando, 2 ignorados. Critérios de aceite M9.1–M9.5 atendidos (ver `ROADMAP.md`).
+
 ## Camada 1: semântica (contratos, tipos, provas)
 | Item | Estado | Notas |
 |---|---|---|

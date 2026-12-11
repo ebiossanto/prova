@@ -103,7 +103,7 @@ def main():
         except (AttributeError, ValueError):
             pass
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["check", "emit", "audit", "boot", "flow", "stack", "fix", "run"])
+    ap.add_argument("cmd", choices=["check", "emit", "audit", "boot", "flow", "stack", "fix", "run", "cert"])
     ap.add_argument("file", nargs="?")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--strict", action="store_true")
@@ -151,6 +151,27 @@ def main():
         print(json.dumps({"error": str(e)}, ensure_ascii=False) if a.json else f"erro: {e}",
               file=sys.stdout if a.json else sys.stderr)
         return 2
+    if a.cmd == "cert":
+        from provac.cert import certify_source
+        out = a.out or "certs"
+        rep = certify_source(_read(a.file), out)
+        for fn, r in rep["report"].items():
+            v = rep["verified"].get(f"{fn}.lean", (None, "", ""))[0]
+            print(f"{fn}: {r['certified']}/{r['proved']} certificadas "
+                  f"({r['total']} obrigações) — lean: {'ok' if v else 'FALHOU' if v is False else 'sem lean'}")
+        for fn, (ok, so, se) in rep["verified"].items():
+            if ok is False:
+                print(f"--- {fn} ---\n{so}{se}")
+        print(f"total: {rep['certified']}/{rep['proved']} certificadas de {rep['total']} obrigações")
+        if rep["failed_fns"]:
+            print(f"falhas de verificação em: {', '.join(rep['failed_fns'])}", file=sys.stderr)
+        if rep["pending_fns"]:
+            print(f"obrigações não provadas (sem certificado) em: {', '.join(rep['pending_fns'])}",
+                  file=sys.stderr)
+        ok = (not rep["failed_fns"] and not rep["pending_fns"]
+              and rep["certified"] == rep["proved"]
+              and all(v[0] for v in rep["verified"].values()))
+        return 0 if ok else 1
     if a.cmd == "run":
         from provac.interp import RunError, run
         failed, _ = verdict(P.results, False)
